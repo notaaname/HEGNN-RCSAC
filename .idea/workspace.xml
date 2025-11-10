@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="21c5dda7-acb7-4183-bd3b-3cbfb7db85f9" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/dse_database/machsuite/config/backup_nw.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/dse_database/merlin_prj/aes/xilinx_dse/aes/programl_script.sh" beforeDir="false" afterPath="$PROJECT_DIR$/dse_database/merlin_prj/aes/xilinx_dse/aes/programl_script.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dse_database/merlin_prj/md/xilinx_dse/knn/point_stats.py" beforeDir="false" afterPath="$PROJECT_DIR$/dse_database/merlin_prj/md/xilinx_dse/knn/point_stats.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dse_database/merlin_prj/spmv-crs/xilinx_dse/crs/symmetry.py" beforeDir="false" afterPath="$PROJECT_DIR$/dse_database/merlin_prj/spmv-crs/xilinx_dse/crs/symmetry.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dse_database/programl_script.sh" beforeDir="false" afterPath="$PROJECT_DIR$/dse_database/programl_script.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/class_model_state_dict.pth" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/encoders.klepto" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/models/regression_model_state_dict.pth" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/autodse/result.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/autodse/result.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/config_ds.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/config_ds.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/dse.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/dse.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/hls_run.sh" beforeDir="false" afterPath="$PROJECT_DIR$/src/hls_run.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/model.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/model.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parallel_run_tool_dse.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/parallel_run_tool_dse.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/parameter.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/parameter.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/programl_data.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/programl_data.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/result.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/result.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/saver.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/saver.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/train.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/train.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utils.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/utils.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="2qxufcLup9vyLNJvRUYhEpLpdyS" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python 测试.Doctests (dse 内).executor": "Debug",
+    "Python.main.executor": "Run",
+    "Python.programl_data.executor": "Run",
+    "Python.read_dse_result.executor": "Run",
+    "Python.train.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/home/test/zlc/HEGNN-RCSAC",
+    "settings.editor.selected.configurable": "advanced.settings"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/save_models_and_data" />
+      <recent name="$PROJECT_DIR$/save_models_and_data/GNN_DSE_comparsion" />
+      <recent name="$PROJECT_DIR$/save/programl" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/Best_result/exhaustive" />
+      <recent name="$PROJECT_DIR$/Best_result/exhaustive/ref" />
+      <recent name="$PROJECT_DIR$/Best_result/pg" />
+      <recent name="$PROJECT_DIR$/Best_result/ironman_pro" />
+      <recent name="$PROJECT_DIR$/Best_result/ironman_pro/new" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-4c141bd692a7-e2d783800521-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-251.26927.90" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="21c5dda7-acb7-4183-bd3b-3cbfb7db85f9" name="Changes" comment="" />
+      <created>1735616652203</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1735616652203</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/dse.py</url>
+          <line>75</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/dse.py</url>
+          <line>691</line>
+          <option name="timeStamp" value="8" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/train.py</url>
+          <line>368</line>
+          <option name="timeStamp" value="10" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/programl_data.py</url>
+          <line>280</line>
+          <option name="timeStamp" value="11" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>
