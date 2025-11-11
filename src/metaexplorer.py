@@ -18,17 +18,12 @@ import json
 import random
 
 class MetaheuristicExplorer(Explorer):
-    """集成NSGA-II、SA和ACO的元启发式算法探索器 - 优化版本"""
+    
     
     def __init__(self, path_kernel: str, kernel_name: str, path_graph: str,
                  run_dse: bool = True, prune_invalid: bool = False,
                  point: Optional[Dict[str, Any]] = None, algorithm: str = 'nsga2'):
-        """
-        初始化元启发式探索器
-        
-        Args:
-            algorithm: 选择的算法 - 'nsga2', 'sa', 或 'aco'
-        """
+       
         self.algorithm = algorithm.lower()
         
          
@@ -64,10 +59,7 @@ class MetaheuristicExplorer(Explorer):
         self.best_performance_history = []
         self.pareto_front_history = []   
         
-        self.log.info(f"初始化{algorithm.upper()}探索器: {kernel_name}")
-        self.log.info(f"设计空间大小: {self.ds_size}")
-        self.log.info(f"资源约束: 所有资源类型上限为80%")
-        self.log.info(f"资源权重: 同等对待所有资源类型(各25%)")
+       
         
          
         if run_dse:
@@ -81,7 +73,7 @@ class MetaheuristicExplorer(Explorer):
                     self.log.info(', '.join("%s: %s" % item for item in attrs.items()))
     
     def _initialize_algorithm_components(self):
-        """初始化算法特定的组件"""
+       
         self.param_names = list(self.ds.keys())   
         self.param_options = {}
         
@@ -130,7 +122,7 @@ class MetaheuristicExplorer(Explorer):
             self.pheromone_init = 0.1
             self._initialize_pheromone_matrix()
     def _track_quality_history(self):
-        """记录当前self.best_results_dict中所有的quality值"""
+       
          
         current_qualities = []
         for (quality, point_key) in self.best_results_dict.keys():
@@ -144,7 +136,7 @@ class MetaheuristicExplorer(Explorer):
         
         return current_qualities
     def _normalize_point(self, point: Dict[str, Any]) -> Dict[str, Any]:
-        """标准化设计点，确保所有值都是Python原生类型"""
+       
         normalized = {}
         for key, value in point.items():
             if hasattr(value, 'cpu'):   
@@ -163,7 +155,7 @@ class MetaheuristicExplorer(Explorer):
         return normalized
     
     def run(self) -> None:
-        """运行选定的算法"""
+        
         if self.algorithm == 'nsga2':
             self._run_nsga2()
         elif self.algorithm == 'sa':
@@ -174,11 +166,8 @@ class MetaheuristicExplorer(Explorer):
             raise ValueError(f"Unknown algorithm: {self.algorithm}")
     
     def _run_nsga2(self):   
-        """运行遗传算法（平衡面积和延迟）"""
-        self.log.info("="*50)
-        self.log.info(f"开始GA设计空间探索: {self.kernel_name}")
-        self.log.info(f"优化目标: 平衡延迟(权重{self.perf_weight})和面积(权重{self.area_weight})")
-        self.log.info("="*50)
+        
+       
         
         timer = time.time()
         
@@ -191,12 +180,12 @@ class MetaheuristicExplorer(Explorer):
         
         for generation in range(self.max_generations):
             if (time.time() - timer) >= self.timeout:
-                self.log.info(f"达到超时限制 {self.timeout}秒，停止探索")
+                
                 break
             if self.explored_point >= self.max_explored_point:
-                self.log.info(f"超过设定的探索点数，停止探索")
+                
                 break
-            self.log.info(f"\n--- 代数 {generation + 1}/{self.max_generations} ---")
+            self.log.info(f"\n--- generation + 1 {generation + 1}/{self.max_generations} ---")
             
              
             fitness_scores, results_list = self._evaluate_population(population)
@@ -209,17 +198,13 @@ class MetaheuristicExplorer(Explorer):
             if fitness_scores[generation_best_idx] > best_fitness:
                 best_fitness = fitness_scores[generation_best_idx]
                 best_individual = population[generation_best_idx].copy()
-                self.log.info(f"🎯 发现新的最佳解: 适应度={best_fitness:.4f}")
+                self.log.info(f"🎯 best_fitness={best_fitness:.4f}")
             
              
             avg_fitness = np.mean(fitness_scores)
             valid_count = sum(1 for score in fitness_scores if score > 0)
             
-            self.log.info(f"种群统计:")
-            self.log.info(f"  最佳适应度: {best_fitness:.4f}")
-            self.log.info(f"  平均适应度: {avg_fitness:.4f}")
-            self.log.info(f"  有效解个数: {valid_count}/{len(population)}")
-            self.log.info(f"  已探索点数: {self.explored_point}")
+            
             
              
             self._display_top_solutions(population, fitness_scores, results_list, top_k=3)
@@ -238,13 +223,11 @@ class MetaheuristicExplorer(Explorer):
         
          
         self.log.info("\n" + "="*50)
-        self.log.info("GA探索完成!")
-        self.log.info(f"  总代数: {generation + 1}")
-        self.log.info(f"  探索点数: {self.explored_point}")
-        self.log.info(f"  最佳适应度: {best_fitness:.4f}")
+        self.log.info("complete!")
+       
     
     def _initialize_population(self) -> List[Dict[str, Any]]:
-        """简单初始化种群"""
+       
         population = []
         
         for i in range(self.population_size):
@@ -274,7 +257,7 @@ class MetaheuristicExplorer(Explorer):
         
         return population
     def _evaluate_population(self, population: List[Dict]) -> Tuple[List[float], List[Result]]:
-        """评估种群的适应度（平衡延迟和面积）"""
+       
         results = self.get_results(population)
         fitness_scores = []
         
@@ -288,7 +271,7 @@ class MetaheuristicExplorer(Explorer):
         
         return fitness_scores, results
     def _calculate_balanced_fitness(self, result: Result) -> float:
-        """计算平衡面积和延迟的适应度"""
+        
         if not result.valid:
             return 0.0
         
@@ -318,7 +301,7 @@ class MetaheuristicExplorer(Explorer):
         return combined_fitness
     def _ga_selection_and_reproduction(self, population: List[Dict], 
                                   fitness_scores: List[float]) -> List[Dict]:
-        """GA选择和繁殖过程"""
+        
         new_population = []
         
          
@@ -348,7 +331,7 @@ class MetaheuristicExplorer(Explorer):
         
         return new_population[:self.population_size]
     def _sbx_crossover(self, parent1: Dict, parent2: Dict) -> Tuple[Dict, Dict]:
-        """模拟二进制交叉（SBX）"""
+        
         child1, child2 = {}, {}
         eta = 20   
         
@@ -388,7 +371,7 @@ class MetaheuristicExplorer(Explorer):
         
         return self._normalize_point(child1), self._normalize_point(child2)
     def _polynomial_mutation(self, individual: Dict) -> Dict:
-        """多项式变异"""
+        
         mutated = individual.copy()
         eta_m = 20   
         
@@ -416,7 +399,7 @@ class MetaheuristicExplorer(Explorer):
     def _environmental_selection(self, population: List[Dict], objectives: List[List[float]], 
                                 fronts: List[List[int]], crowding_distances: List[float], 
                                 size: int) -> List[Dict]:
-        """环境选择：选择下一代种群"""
+        
         next_population = []
         
          
@@ -438,9 +421,8 @@ class MetaheuristicExplorer(Explorer):
         return next_population
     def _tournament_selection(self, population: List[Dict], 
                          fitness_scores: List[float]) -> Dict:
-        """锦标赛选择"""
-        if not population:
-            raise ValueError("种群为空")
+        
+        
         
          
         actual_tournament_size = min(self.tournament_size, len(population))
@@ -458,16 +440,15 @@ class MetaheuristicExplorer(Explorer):
         return population[best_idx].copy()
     def _display_top_solutions(self, population: List[Dict], fitness_scores: List[float], 
                           results: List[Result], top_k: int = 3):
-        """显示最佳的几个解"""
+        
         sorted_indices = np.argsort(fitness_scores)[-top_k:][::-1]
         
-        self.log.info(f"Top {top_k} 解:")
+        self.log.info(f"Top {top_k} :")
         for i, idx in enumerate(sorted_indices):
             if fitness_scores[idx] > 0:
                 result = results[idx]
                 area = self._compute_area_from_res_util(result.res_util) if hasattr(result, 'res_util') else 0
-                self.log.info(f"  解 {i+1}: 适应度={fitness_scores[idx]:.4f}, "
-                            f"延迟={result.perf:.2f}, 面积={area:.4f}")
+                
 
     
     
@@ -477,8 +458,8 @@ class MetaheuristicExplorer(Explorer):
     
      
     def _run_sa(self):
-        """运行模拟退火算法"""
-        self.log.info(f"开始SA设计空间探索: {self.kernel_name}")
+        
+       
         timer = time.time()
         
          
@@ -496,12 +477,12 @@ class MetaheuristicExplorer(Explorer):
         
         while temperature > self.min_temp:
             if (time.time() - timer) >= self.timeout:
-                self.log.info(f"达到超时限制 {self.timeout}秒，停止探索")
+                
                 break
             if self.explored_point >= self.max_explored_point:
-                self.log.info(f"超过设定的探索点数，停止探索")
+                
                 break
-            self.log.info(f"\n--- 温度: {temperature:.2f} ---")
+            self.log.info(f"\n--- temperature: {temperature:.2f} ---")
             
             accepted_count = 0
             
@@ -527,27 +508,22 @@ class MetaheuristicExplorer(Explorer):
                     if current_fitness > best_fitness:
                         best_solution = current_solution.copy()
                         best_fitness = current_fitness
-                        self.log.info(f"发现更好的解: 适应度 = {best_fitness:.4f}")
+                        
             
             self.performance_history.append(best_fitness)
             if self.best_result:
                 self.best_performance_history.append(self.best_result.perf)
             
-            self.log.info(f"接受率: {accepted_count}/{self.iterations_per_temp}")
-            self.log.info(f"当前最佳适应度: {best_fitness:.4f}")
-            self.log.info(f"已探索点数: {self.explored_point}")
+            
             
              
             temperature *= self.cooling_rate
         
-        self.log.info(f"\nSA探索完成！")
-        self.log.info(f"探索点数: {self.explored_point}")
+        
     
     def _run_aco(self):
-        """运行蚁群算法"""
-        self.log.info("="*50)
-        self.log.info(f"开始ACO设计空间探索: {self.kernel_name}")
-        self.log.info("="*50)
+       
+       
         
         timer = time.time()
         
@@ -557,12 +533,12 @@ class MetaheuristicExplorer(Explorer):
         
         for iteration in range(self.max_iterations):
             if (time.time() - timer) >= self.timeout:
-                self.log.info(f"达到超时限制 {self.timeout}秒，停止探索")
+                
                 break
             if self.explored_point >= self.max_explored_point:
-                self.log.info(f"超过设定的探索点数，停止探索")
+                
                 break
-            self.log.info(f"\n--- 迭代 {iteration + 1}/{self.max_iterations} ---")
+            self.log.info(f"\n--- iteration + 1 {iteration + 1}/{self.max_iterations} ---")
             
              
             ant_solutions = []
@@ -591,7 +567,7 @@ class MetaheuristicExplorer(Explorer):
                 if fitness > best_global_fitness:
                     best_global_fitness = fitness
                     best_global_solution = ant_solutions[i].copy()
-                    self.log.info(f"🎯 发现新的全局最优: 适应度={best_global_fitness:.4f}")
+                    
             
              
             self._update_pheromones(ant_solutions, ant_fitness)
@@ -603,23 +579,18 @@ class MetaheuristicExplorer(Explorer):
             if self.best_result:
                 self.best_performance_history.append(self.best_result.perf)
             
-            self.log.info(f"蚂蚁统计:")
-            self.log.info(f"  本次迭代最佳: {iteration_best_fitness:.4f}")
-            self.log.info(f"  平均适应度: {avg_fitness:.4f}")
-            self.log.info(f"  全局最佳: {best_global_fitness:.4f}")
-            self.log.info(f"  已探索点数: {self.explored_point}")
+            
             
             if iteration % 10 == 0:
                 self._reinforce_best_path(best_global_solution)
         
         self.log.info("\n" + "="*50)
-        self.log.info("ACO探索完成!")
-        self.log.info(f"  探索点数: {self.explored_point}")
-        self.log.info(f"  全局最佳适应度: {best_global_fitness:.4f}")
+        self.log.info("complete!")
+        
     
      
     def _generate_random_point(self):
-        """生成随机点"""
+       
         individual = {}
         for param_name in self.param_names:
             options = self.param_options[param_name]
@@ -630,7 +601,7 @@ class MetaheuristicExplorer(Explorer):
         return self._normalize_point(individual)
     
     def _get_neighbor(self, solution: Dict[str, Any]) -> Dict[str, Any]:
-        """获取邻域解"""
+       
         neighbor = solution.copy()
         
         num_changes = np.random.choice([1, 2, 3], p=[0.6, 0.3, 0.1])
@@ -671,7 +642,7 @@ class MetaheuristicExplorer(Explorer):
         return self._normalize_point(neighbor)
     
     def _initialize_pheromone_matrix(self):
-        """初始化信息素矩阵"""
+        
         self.pheromone = {}
         for param in self.param_names:
             options = self.param_options[param]
@@ -680,7 +651,7 @@ class MetaheuristicExplorer(Explorer):
                 self.pheromone[param][option] = self.pheromone_init
     
     def _construct_ant_solution(self) -> Dict[str, Any]:
-        """蚂蚁构建解决方案"""
+        
         solution = {}
         
         for param in self.param_names:
@@ -714,7 +685,7 @@ class MetaheuristicExplorer(Explorer):
         return self._normalize_point(solution)
     
     def _get_heuristic_value(self, param: str, option: Any) -> float:
-        """获取启发式值"""
+        
         heuristic = 1.0
         
         if 'PARALLEL' in param.upper() or 'UNROLL' in param.upper():
@@ -732,7 +703,7 @@ class MetaheuristicExplorer(Explorer):
         return heuristic
     
     def _update_pheromones(self, solutions: List[Dict], fitness_scores: List[float]):
-        """更新信息素"""
+        
         for param in self.param_names:
             for option in self.pheromone[param]:
                 self.pheromone[param][option] *= (1 - self.evaporation_rate)
@@ -751,7 +722,7 @@ class MetaheuristicExplorer(Explorer):
                         self.pheromone[param][value] = min(self.pheromone[param][value], 10.0)
     
     def _reinforce_best_path(self, best_solution: Dict[str, Any]):
-        """强化最佳路径"""
+       
         if not best_solution:
             return
         
@@ -762,7 +733,7 @@ class MetaheuristicExplorer(Explorer):
                 self.pheromone[param][value] = min(self.pheromone[param][value], 10.0)
     
     def _calculate_fitness(self, result: Result) -> float:
-        """计算适应度 - 考虑资源约束"""
+       
         if not result.valid:
             return 0.0
         
@@ -788,7 +759,7 @@ class MetaheuristicExplorer(Explorer):
         return 1.0 / result.perf
     
     def _compute_area_from_res_util(self, res_util: dict) -> float:
-        """从资源利用率计算面积 - 使用统一权重"""
+       
         area = 0.0
         total_weight = 0.0
         
@@ -810,7 +781,7 @@ class MetaheuristicExplorer(Explorer):
         return np.clip(area, 0.0, 0.8)
     
     def _check_resource_constraints(self, result: Result) -> bool:
-        """检查资源约束"""
+        
         if hasattr(result, 'res_util') and result.res_util:
             for resource_type in ['util-LUT', 'util-FF', 'util-DSP', 'util-BRAM']:
                 if resource_type in result.res_util:
@@ -822,7 +793,7 @@ class MetaheuristicExplorer(Explorer):
         return True
     
     def _save_results(self):
-        """保存结果 - 简化版本"""
+        
         import os
         
          
@@ -863,8 +834,4 @@ class MetaheuristicExplorer(Explorer):
             self.log.info(', '.join("%s: %s" % item for item in attrs.items()))
             i += 1
         
-        self.log.info(f'\n{self.algorithm.upper()}探索统计:')
-        self.log.info(f'  总探索点数: {self.explored_point}')
-        self.log.info(f'  找到顶级设计: {len(self.best_results_dict)}')
-        self.log.info(f'  性能权重: {self.perf_weight if hasattr(self, "perf_weight") else "N/A"}')
-        self.log.info(f'  面积权重: {self.area_weight if hasattr(self, "area_weight") else "N/A"}')
+        

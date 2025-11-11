@@ -35,12 +35,12 @@ class GNNModel():
     def __init__(self, path, saver, multi_target=True, task='regression', num_layers=FLAGS.num_layers, D=FLAGS.D,
                  target=FLAGS.target, model_name=f'{FLAGS.model_tag}_model_state_dict.pth', encoder_name='encoders'):
         """
-
+        
         >>> self.encoder.keys()
         dict_keys(['enc_ntype', 'enc_ptype', 'enc_itype', 'enc_ftype', 'enc_btype', 'enc_ftype_edge', 'enc_ptype_edge'])
 
         """
-
+        
         model_name = f'{task}_model_state_dict.pth'
         self.log = saver
         self.path = path
@@ -54,49 +54,49 @@ class GNNModel():
                 self.model_path = join(self.path, model_name)
             else:
                 self.model_path = FLAGS.class_model_path
-
+        
         if FLAGS.encoder_path == None:
             self.encoder_path = join(self.path, encoder_name)
         else:
             self.encoder_path = FLAGS.encoder_path
-        self.num_features = FLAGS.num_features
-
+        self.num_features = FLAGS.num_features  # 153
+        
         self.model = Net(in_channels=self.num_features, D=64).to(FLAGS.device).to(
             FLAGS.device)
-
+        
         self.model.load_state_dict(torch.load(join(self.model_path), map_location=torch.device('cpu')))
         saver.info(f'loaded {self.model_path}')
         self.encoder = load(self.encoder_path)
 
-
-    def encode_node(self, g, point: DesignPoint):
-        X_ntype = []
-        X_ptype = []
+    
+    def encode_node(self, g, point: DesignPoint):  ## prograML graph
+        X_ntype = []  # node type <attribute id="3" title="type" type="long" />
+        X_ptype = []  # pragma type
         X_numeric = []
-        X_itype = []
-        X_ftype = []
-        X_btype = []
+        X_itype = []  # instruction type (text) <attribute id="2" title="text" type="string" />
+        X_ftype = []  # function type <attribute id="1" title="function" type="long" />
+        X_btype = []  # block type <attribute id="0" title="block" type="long" />
 
-        for node, ndata in g.nodes(data=True):
+        for node, ndata in g.nodes(data=True):  # TODO: node ordering
             numeric = 0
             if 'full_text' in ndata and 'pragma' in ndata['full_text']:
-
+                # print(ndata['content'])
                 p_text = ndata['full_text'].rstrip()
-                assert p_text[0:8] == '
+                assert p_text[0:8] == '#pragma '
                 p_text_type = p_text[8:].upper()
 
                 if _check_any_in_str(NON_OPT_PRAGMAS, p_text_type):
                     p_text_type = 'None'
                 else:
                     if _check_any_in_str(WITH_VAR_PRAGMAS, p_text_type):
-
-
+                        # HLS DEPENDENCE VARIABLE=CSIYIY ARRAY INTER FALSE
+                        # HLS DEPENDENCE VARIABLE=<> ARRAY INTER FALSE
                         t_li = p_text_type.split(' ')
                         for i in range(len(t_li)):
                             if 'VARIABLE=' in t_li[i]:
                                 t_li[i] = 'VARIABLE=<>'
                             elif 'DEPTH=' in t_li[i]:
-                                t_li[i] = 'DEPTH=<>'
+                                t_li[i] = 'DEPTH=<>'  # TODO: later add back
                             elif 'DIM=' in t_li[i]:
                                 numeric = int(t_li[i][4:])
                                 t_li[i] = 'DIM=<>'
@@ -109,20 +109,20 @@ class GNNModel():
                         t_li = p_text_type.split(' ')
                         for i in range(len(t_li)):
                             if 'AUTO{' in t_li[i]:
-
+                                # print(t_li[i])
                                 auto_what = _in_between(t_li[i], '{', '}')
                                 numeric = point[auto_what]
                                 if type(numeric) is not int:
                                     t_li[i] = numeric
-                                    numeric = 0
+                                    numeric = 0  # TODO: ? '', 'off', 'flatten'
                                 else:
                                     t_li[i] = 'AUTO{<>}'
                                 break
                         p_text_type = ' '.join(t_li)
                     else:
                         assert 'AUTO' not in p_text_type
-
-
+                    # t = ' '.join(t.split(' ')[0:2])
+                # print('@@@@@', t)
                 ptype = p_text_type
             else:
                 ptype = 'None'
@@ -144,19 +144,19 @@ class GNNModel():
         enc_ftype = self.encoder['enc_ftype']
         enc_btype = self.encoder['enc_btype']
 
-
+       
         return _encode_X_torch(node_dict, enc_ntype, enc_ptype, enc_itype, enc_ftype, enc_btype)
 
-
+    
     def encode_edge(self, g):
         edge_dict = _encode_edge_dict(g)
         enc_ptype_edge = self.encoder['enc_ptype_edge']
         enc_ftype_edge = self.encoder['enc_ftype_edge']
 
-
+        
         return _encode_edge_torch(edge_dict, enc_ftype_edge, enc_ptype_edge)
 
-
+    
     def perf_as_quality(self, new_result: Result) -> float:
         """Compute the quality of the point by (1 / latency).
 
@@ -168,7 +168,7 @@ class GNNModel():
         """
         return 1 / new_result.perf
 
-
+    
     def quantify_util(self, result: Result) -> float:
         """Quantify the resource utilization to a float number.
 
@@ -180,15 +180,15 @@ class GNNModel():
 
         Returns:
             The quantified area value with the range (2*N) to infinite,
-            where N is
+            where N is # of resources.
         """
 
-
+        # Reduce the sensitivity to (100 / 5) = 20 intervals
         utils = [
             5 * ceil(max(0.0, u) * 100 / 5) / 100 for k, u in result.res_util.items()
             if k.startswith('util')
         ]
-
+        # Compute the area
         res = sum([2.0 ** u for u in utils])
         return res
 
@@ -205,22 +205,22 @@ class GNNModel():
         area = sum([2.0 ** (1.0 / max((1.0 - (5 * ceil(u * 100 / 5) / 100)), 1e-3)) for k, u in new_result.res_util.items() if k.startswith('util')])
         return 1 / area
 
-
+    
     def test(self, loader, config, mode='regression'):
         self.model.eval()
 
         i = 0
         results: List[Result] = []
         target_list = FLAGS.target
-
+        
         if not isinstance(FLAGS.target, list):
             target_list = [FLAGS.target]
-
+    
         for data in loader:
             data = data.to(FLAGS.device)
-
+            
             out_dict, loss, loss_dict = self.model(data)
-
+            
             if mode == 'regression':
                 for i in range(len(out_dict['perf'])):
                     curr_result = Result()
@@ -243,11 +243,11 @@ class GNNModel():
                     curr_result.quality = max(quality, curr_result.area)
                     results.append(curr_result)
 
-
+            
             elif mode == 'class':
                 _, pred = torch.max(out_dict['perf'], 1)
                 labels = _get_y_with_target(data, 'perf')
-
+                # saver.debug(f'pred: {pred}, labels: {labels}')
                 return (pred == labels)
             else:
                 raise NotImplementedError()
@@ -268,23 +268,23 @@ class Explorer():
         self.kernel_name = kernel_name
         self.config_path = join(path_kernel, f'{kernel_name}_ds_config.json')
         self.config = self.load_config()
-
-
+        # self.timeout = self.config['timeout']['exploration']
+        # self.timeout = float(inf)
         self.timeout = 60 * 2
-
+        
         self.ds, self.ds_size = compile_design_space(
             self.config['design-space']['definition'],
             None,
             self.log)
 
         self.batch_size = 1
-
-        self.num_top_designs = 2
+        # Status checking
+        self.num_top_designs = 2  
         self.key_perf_dict = OrderedDict()
         self.best_results_dict = {}
         self.best_result: Result = Result()
         self.explored_point = 0
-
+        
         self.ordered_pids = self.topo_sort_param_ids(self.ds)
         if self.ds_size > 1e6:
             self.max_explored_point = 1200
@@ -296,31 +296,31 @@ class Explorer():
             self.max_explored_point = 600
         else:
             self.max_explored_point = 0.3 * self.ds_size
-
+        
         self.GNNmodel = GNNModel(SAVE_DIR, self.log, multi_target=True, task='regression', num_layers=FLAGS.num_layers,
                                  D=FLAGS.D)
-
+        
         if FLAGS.separate_perf:
             perf_target = ['perf', 'util-LUT', 'util-FF', 'util-DSP']
             self.GNNmodel_perf = GNNModel(SAVE_DIR, self.log, multi_target=True, task='regression_perf', num_layers=8,
                                           D=64, target=perf_target)
-
+        
         gexf_file = sorted([f for f in glob(path_graph + "/*") if f.endswith('.gexf') and kernel_name in f])
-
-
+        # print(gexf_file, glob(path_graph))
+        
         assert len(gexf_file) >= 1
+        # self.graph_path = join(path_graph, f'{kernel_name}_processed_result.gexf')
 
-
-
+        
         self.graph_path = join(path_graph, gexf_file[0])
         self.graph = nx.read_gexf(self.graph_path)
         self.prune_invalid = prune_invalid
-
+        
         if self.prune_invalid:
             self.GNNmodel_valid = GNNModel(SAVE_DIR_CLASS, self.log, multi_target=False, task='class',
                                            num_layers=FLAGS.num_layers, D=FLAGS.D)
 
-
+    
     def load_config(self) -> Dict[str, Any]:
         """Load the DSE configurations.
 
@@ -350,7 +350,7 @@ class Explorer():
 
         return config
 
-
+    
     def apply_design_point(self, g, point: DesignPoint, mode='regression') -> Data:
         X = self.GNNmodel.encode_node(g, point)
         edge_attr = self.GNNmodel.encode_edge(g)
@@ -364,7 +364,7 @@ class Explorer():
             keys.append('total-' + r)
         for key in keys:
             d_node[key] = 0
-        if mode == 'class':
+        if mode == 'class':  ## default: point is valid
             d_node['perf'] = 1
 
         if 'regression' in mode:
@@ -398,14 +398,14 @@ class Explorer():
 
         return data
 
-
+    
     def update_best(self, result: Result) -> None:
         update_flag = False
         if 'speedup' in FLAGS.norm_method:
             REF = min
         else:
             REF = max
-
+        
         if self.key_perf_dict:
             key_refs_perf = REF(self.key_perf_dict, key=(lambda key: self.key_perf_dict[key]))
             refs_perf = self.key_perf_dict[key_refs_perf]
@@ -414,21 +414,21 @@ class Explorer():
                 refs_perf = float(-inf)
             else:
                 refs_perf = float(inf)
-
+        
         point_key = gen_key_from_design_point(result.point)
-
+        
         if point_key not in self.key_perf_dict and result.valid and REF(result.quality,
-                                                                        refs_perf) != result.quality:
+                                                                        refs_perf) != result.quality:  # if the new result is better than the references designs
             self.best_result = result
             self.log.info(('Found a better result at {}: Quality {:.1e}, Perf {:.1e}'.format(
                 self.explored_point, result.quality, result.perf)))
-
+            
             if len(self.key_perf_dict.keys()) >= self.num_top_designs:
-
+                ## replace maxmimum performance value
                 key_refs_perf = REF(self.key_perf_dict, key=(lambda key: self.key_perf_dict[key]))
                 self.best_results_dict.pop((self.key_perf_dict[key_refs_perf], key_refs_perf))
                 self.key_perf_dict.pop(key_refs_perf)
-
+            
             attrs = vars(result)
             self.log.info(', '.join("%s: %s" % item for item in attrs.items()))
             self.key_perf_dict[point_key] = result.quality
@@ -440,7 +440,7 @@ class Explorer():
         else:
             return 0
 
-
+    
     def gen_options(self, point: DesignPoint, pid: str, default=False) -> List[Union[int, str]]:
         """Evaluate available options of the target design parameter.
 
@@ -514,14 +514,14 @@ class Explorer():
         for pid in point.keys():
             options = self.gen_options(point, pid)
             value = point[pid]
-            if not options:
+            if not options:  # All invalid (something not right), set to default
                 self.log.warning(f'No valid options for {pid} with point {str(point)}')
                 point[pid] = self.ds[pid].default
                 changed = True
                 continue
 
             if isinstance(value, int):
-
+                # Note that we assume all options have the same type (int or str)
                 cand = min(options, key=lambda x: abs(int(x) - int(value)))
                 if cand != value:
                     point[pid] = cand
@@ -548,13 +548,13 @@ class Explorer():
 
         options = self.gen_options(point, pid)
         value = point[pid]
-        if not options:
+        if not options:  # All invalid (something not right), set to default
             self.log.warning(f'No valid options for {pid} with point {str(point)}')
             point[pid] = self.ds[pid].default
             return False
 
         if isinstance(value, int):
-
+            # Note that we assume all options have the same type (int or str)
             cand = min(options, key=lambda x: abs(int(x) - int(value)))
             if cand != value:
                 point[pid] = cand
@@ -565,7 +565,7 @@ class Explorer():
             return True
         return False
 
-
+    
     def move_by(self, point: DesignPoint, pid: str, step: int = 1) -> int:
         """Move N steps of pid parameter's value in a design point in place.
 
@@ -599,29 +599,29 @@ class Explorer():
             self.update_child(point, pid)
         return target - idx
 
-
+    
     def get_results(self, next_points: List[DesignPoint]) -> List[Result]:
         data_list = []
         for point in next_points:
             data_list.append(self.apply_design_point(self.graph, point, mode='class'))
 
-        test_loader = DataLoader(data_list, batch_size=self.batch_size)
+        test_loader = DataLoader(data_list, batch_size=self.batch_size)  # TODO
 
-
+        
         data_list = []
         for point in next_points:
             data_list.append(self.apply_design_point(self.graph, point))
 
-        test_loader = DataLoader(data_list, batch_size=self.batch_size)
+        test_loader = DataLoader(data_list, batch_size=self.batch_size)  # TODO
         results = self.GNNmodel.test(test_loader, self.config['evaluate'], mode='regression')
 
         return results
 
-
+    
     def topo_sort_param_ids(self, space: DesignSpace) -> List[str]:
         return topo_sort_param_ids(space)
 
-
+    
     def traverse(self, point: DesignPoint, idx: int) -> Generator[DesignPoint, None, None]:
         """DFS traverse the design space and yield leaf points.
 
@@ -634,12 +634,12 @@ class Explorer():
         """
 
         if idx == len(self.ordered_pids):
-
+            # Finish a point
             yield point
         else:
             yield from self.traverse(point, idx + 1)
 
-
+            # Manipulate idx-th point
             new_point = self.clone_point(point)
             while self.move_by(new_point, self.ordered_pids[idx]) == 1:
                 yield from self.traverse(new_point, idx + 1)
@@ -667,35 +667,35 @@ class ExhaustiveExplorer(Explorer):
         Args:
             ds: Design space.
         """
-
+        
         super(ExhaustiveExplorer, self).__init__(path_kernel, kernel_name, path_graph, run_dse, prune_invalid)
         self.batch_size = 1
         self.log.info('Done init')
 
         if self.run_dse:
             self.run()
-
+            
             attrs = vars(self.best_result)
             self.log.info('Best Results Found:')
             i = 1
             with open(join('/home/test/zlc/gnn-dse-sac-ga/sac_ga/GNN-DSE/Best_result/keep_minutes_test/GNNDSE', f'{kernel_name}.pickle'), 'wb') as handle:
-
+                
                 pickle.dump(self.best_results_dict, handle, protocol=pickle.HIGHEST_PROTOCOL)
                 handle.flush()
-
+            
             for _, result in sorted(self.best_results_dict.items()):
                 attrs = vars(result)
                 self.log.info(f'Design {i}')
                 self.log.info(', '.join("%s: %s" % item for item in attrs.items()))
                 i += 1
-
+        
         else:
             results = self.get_results([point])
             attrs = vars(results[0])
             self.log.info(', '.join("%s: %s" % item for item in attrs.items()))
 
     def gen(self) -> Generator[List[DesignPoint], Optional[Dict[str, Result]], None]:
-
+        # pylint:disable=missing-docstring
 
         self.log.info('Launch exhaustive search algorithm')
 
@@ -718,19 +718,19 @@ class ExhaustiveExplorer(Explorer):
         self.log.info('No more points to be explored, stop.')
 
     def run(self) -> None:
+        # pylint:disable=missing-docstring
 
-
-
+        # Create a search algorithm generator
         gen_next = self.gen()
 
         timer = time.time()
         duplicated_iters = 0
         while (time.time() - timer) <= self.timeout:
             if self.explored_point >= self.max_explored_point:
-                print("探索超出限制")
+                
                 break
             try:
-
+                # Generate the next set of design points
                 next_points = next(gen_next)
                 self.log.debug(f'The algorithm generates {len(next_points)} design points')
             except StopIteration:
@@ -745,7 +745,7 @@ class ExhaustiveExplorer(Explorer):
                     self.update_best(r)
             self.explored_point += len(results)
             if self.explored_point >= self.max_explored_point:
-                print("探索超出限制")
+                
                 break
 
         self.log.info(f'Explored {self.explored_point} points')

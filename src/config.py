@@ -2,7 +2,7 @@ from utils import get_user, get_host
 import argparse
 import torch
 
-#这里的perf==latency,quality==1 / latency
+
 TARGETS = ['perf', 'quality', 'util-BRAM', 'util-DSP', 'util-LUT', 'util-FF',
            'total-BRAM', 'total-DSP', 'total-LUT', 'total-FF']
 
@@ -58,7 +58,7 @@ parser.add_argument('--explorer', default=explorer)
 
 
 
-# GA参数
+
 parser.add_argument('--ga_population_size', type=int, default=40, help='GA population size')
 parser.add_argument('--ga_mutation_rate', type=float, default=0.2, help='GA mutation rate')
 parser.add_argument('--ga_crossover_rate', type=float, default=0.2, help='GA crossover rate')
@@ -66,14 +66,14 @@ parser.add_argument('--ga_elite_size', type=int, default=10, help='GA elite size
 parser.add_argument('--ga_max_generations', type=int, default=10000, help='GA max generations')
 parser.add_argument('--ga_timeout', type=int, default=3600, help='GA timeout in seconds')
 
-# SA参数
+
 parser.add_argument('--sa_initial_temp', type=float, default=100.0, help='SA initial temperature')
 parser.add_argument('--sa_cooling_rate', type=float, default=0.99, help='SA cooling rate')
 parser.add_argument('--sa_min_temp', type=float, default=0.01, help='SA minimum temperature')
 parser.add_argument('--sa_iterations_per_temp', type=int, default=300, help='SA iterations per temperature')
 parser.add_argument('--sa_timeout', type=int, default=3600, help='SA timeout in seconds')
 
-# ACO参数
+
 parser.add_argument('--aco_num_ants', type=int, default=200, help='ACO number of ants')
 parser.add_argument('--aco_evaporation_rate', type=float, default=0.6, help='ACO pheromone evaporation rate')
 parser.add_argument('--aco_alpha', type=float, default=2.0, help='ACO pheromone importance')
@@ -81,14 +81,13 @@ parser.add_argument('--aco_beta', type=float, default=2.0, help='ACO heuristic i
 parser.add_argument('--aco_max_iterations', type=int, default=10000, help='ACO max iterations')
 parser.add_argument('--aco_timeout', type=int, default=3600, help='ACO timeout in seconds')
 
-parser.add_argument('--exploration_points', type=int, default=10,
-                   help='最终探索的设计点数量')
+parser.add_argument('--exploration_points', type=int, default=10)
 
 model_tag = 'test'
 parser.add_argument('--model_tag', default=model_tag)
 
 parser.add_argument('--prune_util', default=True)
-#prune_class为False会使得DSE不会事先检查有多少个无效的点
+
 parser.add_argument('--prune_class', default=False)
 # parser.add_argument('--prune_class', default=True)
 
