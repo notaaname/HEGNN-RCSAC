@@ -62,9 +62,6 @@ HEGNN-RCSAC/
 │   ├── saver.py                  
 │   ├── train.py                   # Training procedures
 │   └── utils.py                   # Utility functions
-│
-├── requirements.txt               # Python dependencies
-├── LICENSE
 └── README.md
 ```
 
