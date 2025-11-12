@@ -11,7 +11,8 @@
 This project presents an end-to-end framework for HLS design optimization. The framework replaces traditional HLS tools with a deep learning-based predictor that leverages hyperbolic embeddings to estimate QoR efficiently. It further integrates the proposed RCSAC algorithm, which employs a reward-centering mechanism and entropy-regularized soft actor-critic to enable stable and efficient design space exploration (DSE). Finally, the trained predictor evaluates candidate designs to obtain approximate Pareto-optimal solutions.
 
 
-📄 [The overall framework](./framework.pdf)
+<img width="2000" height="1012" alt="image" src="https://github.com/user-attachments/assets/d0782263-7e34-4151-a1ee-c6ddf8b259cc" />
+
 
 ## 🌟Contribution
 
