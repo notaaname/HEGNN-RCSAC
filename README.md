@@ -11,7 +11,7 @@
 This project presents an end-to-end framework for HLS design optimization. The framework replaces traditional HLS tools with a deep learning-based predictor that leverages hyperbolic embeddings to estimate QoR efficiently. It further integrates the proposed RCSAC algorithm, which employs a reward-centering mechanism and entropy-regularized soft actor-critic to enable stable and efficient design space exploration (DSE). Finally, the trained predictor evaluates candidate designs to obtain approximate Pareto-optimal solutions.
 
 
-<img width="1412" height="714" alt="image" src="https://github.com/user-attachments/assets/eb4b7922-434c-4a97-9f3c-0b5ececb0b53" />
+![HEGNN-RCSAC Workflow](./framework.png)
 
 
 
