@@ -3,8 +3,7 @@ import os.path as osp
 import pickle
 
 MACHSUITE_KERNEL = [ ]
-poly_KERNEL = ['2mm',
-                'mvt',  'gemver',  ]
+poly_KERNEL = [  ]
 dse_KERNELS = MACHSUITE_KERNEL + poly_KERNEL
 
 ALGO_FOLDERS = [
@@ -109,10 +108,10 @@ if __name__ == '__main__':
 
         if rcsac_rank != -1 and rcsac_rank <= 3:
             excellent_kernels += 1
-            print(f"\n✅ Kernel: {kernel} (Ranking: Top {rcsac_rank} / {len(kernel_rankings)})")
+            print(f"\n Kernel: {kernel} (Ranking: Top {rcsac_rank} / {len(kernel_rankings)})")
             print("   Leaderboard (Lower ADRS = Better):")
             for rank, (algo, adrs) in enumerate(kernel_rankings[:3], start=1):
-                marker = "🚀" if algo == 'sac_reward_center' else "  "
+                marker = "" if algo == 'sac_reward_center' else "  "
                 print(f"   {marker} Rank {rank}: {algo.ljust(18)} = {adrs:.4f}")
 
     if excellent_kernels == 0:
