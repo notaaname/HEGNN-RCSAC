@@ -72,7 +72,7 @@ def _report_rmse_etc(points_dict, label, print_result=True):
             tau = kendalltau(true_rank, pred_rank)[0]
             data['target'].append(target_name)
             data['mape'].append(mape)
-            data['rmse'].append(rmse)
+            data['rmse'].append((np.sqrt(rmse))
             data['mse'].append(mse)
             data['mae'].append(mae)
             data['max_err'].append(max_err)
